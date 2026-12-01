@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { TaskDrawer, type DrawerRights } from "@/components/task/task-drawer";
-import { BoardIcon, ListIcon } from "@/components/icons";
+import { BoardIcon, ListIcon, TrackIcon } from "@/components/icons";
 import { Board } from "@/components/board/board";
 import { useTasks } from "@/components/board/use-board";
 import { Counter } from "@/components/motion/counter";
@@ -20,12 +20,14 @@ import { parseFilter, writeFilter, type Filter } from "@/lib/filter";
 import { summarise } from "@/lib/progress";
 import { BOARD_STATUSES } from "@/lib/status";
 import { ListView } from "./list-view";
+import { RouteView } from "./route-view";
 import { ProgressBar } from "./progress-bar";
 
-type View = "board" | "list";
+type View = "board" | "list" | "route";
 const VIEWS = [
   { value: "board", label: "Board", icon: <BoardIcon className="size-4" /> },
   { value: "list", label: "List", icon: <ListIcon className="size-4" /> },
+  { value: "route", label: "Route", icon: <TrackIcon className="size-4" /> },
 ] as const;
 
 /** A project: where it stands, and its tasks as a board you can work on or a list you can scan. Progress follows every move as it happens. */
@@ -157,6 +159,14 @@ export function ProjectView({
               names={names}
               today={today}
               canEdit={canEdit}
+              onOpen={(t) => setOpen(t.number)}
+            />
+          ) : view === "route" ? (
+            <RouteView
+              project={project}
+              tasks={tasks}
+              names={names}
+              today={today}
               onOpen={(t) => setOpen(t.number)}
             />
           ) : (
