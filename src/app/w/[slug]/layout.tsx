@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LogoMark } from "@/components/brand/logo";
 import { ModeSwitch } from "@/components/mode-switch";
+import { QueryProvider } from "@/components/query-provider";
 import { AccountMenu } from "@/components/shell/account-menu";
 import { LinesBar } from "@/components/shell/lines-bar";
 import { WorkspaceSwitcher } from "@/components/shell/workspace-switcher";
@@ -40,7 +41,7 @@ export default async function WorkspaceLayout({ children, params }: { children: 
         </div>
       </header>
       <main id="content" tabIndex={-1} className="mx-auto max-w-[88rem] px-3 py-8 outline-none sm:px-6 sm:py-10">
-        {children}
+        <QueryProvider>{children}</QueryProvider>
       </main>
     </div>
   );

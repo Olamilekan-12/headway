@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import { ProjectView } from "@/components/workspace/project-view";
 import { workspaceContext } from "@/lib/data/context";
 import { listMembers, projectByCode, projectTasks } from "@/lib/data/queries";
+import { can } from "@/lib/roles";
 
-type Props = { params: Promise<{ slug: string; code: string }> };
+type Props = { params: Promise<{ slug: string; code: string }>; searchParams: Promise<{ view?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, code } = await params;
@@ -13,12 +14,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: project?.name ?? "Line" };
 }
 
-export default async function ProjectPage({ params }: Props) {
+export default async function ProjectPage({ params, searchParams }: Props) {
   const { slug, code } = await params;
-  const { db, workspace } = await workspaceContext(slug);
+  const { view } = await searchParams;
+  const { db, workspace, role } = await workspaceContext(slug);
   const project = await projectByCode(db, workspace.id, decodeURIComponent(code));
   if (!project) notFound();
   const [tasks, members] = await Promise.all([projectTasks(db, project.id), listMembers(db, workspace.id)]);
   // "Late" is judged against today's date, a plain day with no time zone in it.
-  return <ProjectView project={project} tasks={tasks} members={members} today={new Date().toISOString().slice(0, 10)} />;
+  return <ProjectView project={project} workspaceId={workspace.id} initialTasks={tasks} members={members} today={new Date().toISOString().slice(0, 10)} canEdit={can(role, "editTask")} initialView={view === "list" ? "list" : "board"} />;
 }

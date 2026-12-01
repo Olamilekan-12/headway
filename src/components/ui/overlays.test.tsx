@@ -201,6 +201,19 @@ describe("announcements", () => {
     expect(texts).toEqual(["note 3", "note 4", "note 5", "note 6"]);
   });
 
+  it("carries an action, such as Undo, that runs when chosen and stays up longer than a plain message", () => {
+    vi.useFakeTimers();
+    const run = vi.fn();
+    announce("Moved SPR-3", "plain", { label: "Undo", run });
+    announce("plain");
+    act(() => void vi.advanceTimersByTime(4100));
+    expect(snapshot().map((n) => n.text)).toEqual(["Moved SPR-3"]);
+    snapshot()[0].action?.run();
+    expect(run).toHaveBeenCalledOnce();
+    act(() => void vi.advanceTimersByTime(4000));
+    expect(snapshot()).toEqual([]);
+  });
+
   it("takes itself down, an alarm a little later than a plain message", () => {
     vi.useFakeTimers();
     announce("plain");

@@ -1,5 +1,5 @@
 /** Small announcements ("Link copied", "Invite revoked"). A few lines of store, so any code can say something without a provider. */
-export type Notice = { id: number; text: string; tone: "plain" | "good" | "alarm" };
+export type Notice = { id: number; text: string; tone: "plain" | "good" | "alarm"; action?: { label: string; run: () => void } };
 
 let list: Notice[] = [];
 let next = 0;
@@ -18,11 +18,14 @@ export function dismiss(id: number) {
   emit();
 }
 
-/** Show a message for a few seconds. Alarms stay a little longer, and at most four are on screen. */
-export function announce(text: string, tone: Notice["tone"] = "plain") {
+/**
+ * Show a message for a few seconds. Alarms stay a little longer, and a message with an action (like Undo)
+ * stays longest, since someone has to read it and decide. At most four are on screen.
+ */
+export function announce(text: string, tone: Notice["tone"] = "plain", action?: Notice["action"]) {
   const id = ++next;
-  list = [...list.slice(-3), { id, text, tone }];
+  list = [...list.slice(-3), { id, text, tone, action }];
   emit();
-  setTimeout(() => dismiss(id), tone === "alarm" ? 7000 : 4000);
+  setTimeout(() => dismiss(id), action ? 8000 : tone === "alarm" ? 7000 : 4000);
   return id;
 }

@@ -30,6 +30,18 @@ export function Notices() {
               </span>
             ) : null}
             <span className="min-w-0 flex-1">{n.text}</span>
+            {n.action && (
+              <button
+                type="button"
+                onClick={() => {
+                  n.action?.run();
+                  dismiss(n.id);
+                }}
+                className="shrink-0 rounded-lg px-2.5 py-1 text-[13px] font-bold underline decoration-2 underline-offset-4 transition-colors hover:bg-white/15"
+              >
+                {n.action.label}
+              </button>
+            )}
             <button type="button" onClick={() => dismiss(n.id)} aria-label="Dismiss" className="-mr-1.5 grid size-7 shrink-0 place-items-center rounded-full opacity-70 transition-opacity hover:opacity-100">
               <CloseIcon className="size-4" />
             </button>
