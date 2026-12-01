@@ -5,11 +5,13 @@ import { CSS } from "@dnd-kit/utilities";
 import type { DraggableAttributes } from "@dnd-kit/core";
 import type { CSSProperties, Ref } from "react";
 import { GripIcon } from "@/components/icons";
+import { useLive } from "@/components/live/live-provider";
 import { Avatar } from "@/components/ui/avatar";
 import { Chip } from "@/components/ui/chip";
 import { PriorityGlyph, StopGlyph } from "@/components/ui/glyphs";
 import type { BoardTask } from "@/lib/data/tasks";
 import { join } from "@/lib/join";
+import { viewing } from "@/lib/presence";
 import type { Status } from "@/lib/status";
 import { isLate } from "@/lib/tasks";
 import { shortDay } from "@/lib/when";
@@ -51,9 +53,11 @@ export function TaskCard({
   const key = isPending(task) ? `${code}-…` : `${code}-${task.number}`;
   const late = isLate({ due: task.due_on, status: task.status }, today);
   const who = task.assignee_id ? names.get(task.assignee_id) : null;
+  const watchers = viewing(useLive().here, code, task.number);
   return (
     <div
       className={join(
+        watchers.length > 0 && "ring-2 !ring-signal",
         "group relative rounded-[14px] bg-surface p-3.5 shadow-lift ring-1 ring-hair transition-[box-shadow,opacity,transform] duration-200",
         lifted &&
           "rotate-[1.6deg] scale-[1.03] cursor-grabbing shadow-lift-lg ring-edge",
@@ -63,7 +67,15 @@ export function TaskCard({
     >
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <p className="font-mono text-[11px] text-ink-3">{key}</p>
+          <p className="flex items-center gap-2 font-mono text-[11px] text-ink-3">
+            {key}
+            {watchers.length > 0 && (
+              <span className="inline-flex items-center gap-1 font-sans font-semibold text-signal">
+                <span aria-hidden className="size-1.5 rounded-full bg-signal motion-safe:animate-pulse" />
+                {watchers.map((p) => p.name.split(" ")[0]).join(", ")} <span className="sr-only">has this open</span>
+              </span>
+            )}
+          </p>
           {isPending(task) ? (
             <p className="mt-0.5 line-clamp-3 text-[14px] font-semibold leading-snug">
               {task.title}

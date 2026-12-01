@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:seed": "tsx --env-file=.env.local scripts/seed.ts",
-    "db:test-rls": "tsx --env-file=.env.local scripts/rls-check.ts"
+    "db:test-rls": "tsx --env-file=.env.local scripts/rls-check.ts",
+    "db:test-live": "tsx --env-file=.env.local scripts/live-check.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

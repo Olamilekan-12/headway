@@ -8,11 +8,13 @@ import { CloseIcon, CommentIcon, LinkIcon, TrashIcon } from "@/components/icons"
 import { Action } from "@/components/ui/action";
 import { Avatar } from "@/components/ui/avatar";
 import { LineBullet } from "@/components/ui/bullet";
+import { useLive } from "@/components/live/live-provider";
 import { Drawer } from "@/components/ui/drawer";
 import { PriorityGlyph, StopGlyph } from "@/components/ui/glyphs";
 import type { MemberRow, Project } from "@/lib/data/queries";
 import type { BoardTask } from "@/lib/data/tasks";
 import { announce } from "@/lib/notice";
+import { viewing } from "@/lib/presence";
 import { PRIORITIES, PRIORITY_LABEL, STATUSES, STATUS_LABEL, type Priority, type Status } from "@/lib/status";
 import { shortDay } from "@/lib/when";
 import { statusPatch, useAddComment, useComments, useDeleteComment, useDeleteTask, useDetail, useEditTask } from "./use-task";
@@ -68,6 +70,7 @@ function Inside({ project, workspaceId, me, task, members, rights, onClose }: Om
   const del = useDeleteTask(project.id, onClose);
   const mine = detail.data?.created_by === me;
   const mayDelete = rights.deleteAny || (rights.deleteOwn && mine);
+  const alongside = viewing(useLive().here, project.code, task.number);
 
   return (
     <div className="flex h-full flex-col">
@@ -93,6 +96,16 @@ function Inside({ project, workspaceId, me, task, members, rights, onClose }: Om
         </div>
       </header>
 
+      {alongside.length > 0 && (
+        <p role="status" className="flex items-center gap-2.5 border-b border-hair bg-signal-wash px-5 py-2 text-[13px] font-semibold text-signal sm:px-7">
+          <span className="flex -space-x-2">
+            {alongside.map((p) => (
+              <Avatar key={p.id} id={p.id} name={p.name} size="sm" className="!size-5 !text-[8px]" />
+            ))}
+          </span>
+          {alongside.map((p) => p.name.split(" ")[0]).join(" and ")} {alongside.length === 1 ? "has" : "have"} this open too
+        </p>
+      )}
       <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-8 pt-6 sm:px-7">
         <Title key={task.title} value={task.title} canEdit={canEdit} onSave={(title) => edit.mutate({ title })} />
 

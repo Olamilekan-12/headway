@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { LogoMark } from "@/components/brand/logo";
 import { ModeSwitch } from "@/components/mode-switch";
+import { HereNow } from "@/components/live/here-now";
+import { LiveProvider } from "@/components/live/live-provider";
 import { CommandPalette } from "@/components/palette/command-palette";
 import { QueryProvider } from "@/components/query-provider";
 import { AccountMenu } from "@/components/shell/account-menu";
@@ -19,6 +21,7 @@ export default async function WorkspaceLayout({ children, params }: { children: 
 
   return (
     <QueryProvider>
+    <LiveProvider workspaceId={workspace.id} me={person.id} name={name}>
     <div className="min-h-dvh">
       <a href="#content" className="sr-only rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-canvas focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70]">
         Skip to the content
@@ -30,6 +33,7 @@ export default async function WorkspaceLayout({ children, params }: { children: 
           </Link>
           <WorkspaceSwitcher current={current} all={all} />
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            <HereNow lines={Object.fromEntries(projects.map((p) => [p.code, p.name]))} />
             <CommandPalette slug={slug} workspaceId={workspace.id} lines={projects.filter((p) => !p.archived_at).map((p) => ({ code: p.code, name: p.name, line: p.line as 1 }))} />
             <Link href={`/w/${slug}/team`} className="flex items-center gap-2 rounded-xl px-3 py-2 text-[14px] font-semibold text-ink-2 transition-colors hover:bg-sunk hover:text-ink" aria-label="Team">
               <UserIcon className="size-5" />
@@ -47,6 +51,7 @@ export default async function WorkspaceLayout({ children, params }: { children: 
         {children}
       </main>
     </div>
+    </LiveProvider>
     </QueryProvider>
   );
 }
