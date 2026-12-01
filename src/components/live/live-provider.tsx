@@ -75,11 +75,14 @@ export function LiveProvider({ workspaceId, me, name, children }: { workspaceId:
       mark(row.task_id ? ["comments", row.task_id] : ["comments"]);
     };
     const onProject = () => mark(["projects"], true);
+    // Everything that happens is logged, and the inbox is read from the log.
+    const onActivity = () => mark(["inbox", workspaceId]);
 
     const changes = db
       .channel(`changes:${workspaceId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "tasks", filter: `workspace_id=eq.${workspaceId}` }, onTask as never)
       .on("postgres_changes", { event: "*", schema: "public", table: "comments", filter: `workspace_id=eq.${workspaceId}` }, onComment as never)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "activity", filter: `workspace_id=eq.${workspaceId}` }, onActivity as never)
       .on("postgres_changes", { event: "*", schema: "public", table: "projects", filter: `workspace_id=eq.${workspaceId}` }, onProject as never);
 
     const presence = db.channel(`workspace:${workspaceId}`, { config: { private: true, presence: { key: me } } });

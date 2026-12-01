@@ -12,6 +12,23 @@ export const ROLE_LABEL: Record<Role, string> = { owner: "Owner", admin: "Admin"
 export const ACTIONS = ["renameWorkspace", "deleteWorkspace", "createProject", "editProject", "deleteProject", "createTask", "editTask", "deleteAnyTask", "deleteOwnTask", "comment", "createLabel", "createInvite", "changeRole"] as const;
 export type Action = (typeof ACTIONS)[number];
 
+/** Each action in words, for the table that shows people what their role allows. */
+export const ACTION_LABEL: Record<Action, string> = {
+  renameWorkspace: "Rename the workspace",
+  deleteWorkspace: "Delete the workspace",
+  createProject: "Start a line",
+  editProject: "Edit a line's name, colour and description",
+  deleteProject: "Delete a line and all its tasks",
+  createTask: "Add tasks",
+  editTask: "Edit and move tasks",
+  deleteAnyTask: "Delete anyone's task",
+  deleteOwnTask: "Delete tasks they made",
+  comment: "Comment",
+  createLabel: "Create labels",
+  createInvite: "Invite people",
+  changeRole: "Change people's roles",
+};
+
 const WRITERS: readonly Role[] = ["owner", "admin", "member"];
 const ADMINS: readonly Role[] = ["owner", "admin"];
 

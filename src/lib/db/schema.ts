@@ -148,6 +148,33 @@ export type Database = {
           },
         ]
       }
+      inbox_state: {
+        Row: {
+          seen_up_to: number
+          user_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          seen_up_to?: number
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          seen_up_to?: number
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inbox_state_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invites: {
         Row: {
           code: string
@@ -469,6 +496,25 @@ export type Database = {
         Args: { p_name: string; p_slug: string }
         Returns: string
       }
+      inbox: {
+        Args: { p_limit?: number; p_workspace: string }
+        Returns: {
+          actor_id: string
+          actor_name: string
+          created_at: string
+          data: Json
+          id: number
+          kind: string
+          project_code: string
+          project_line: number
+          project_name: string
+          task_id: string
+          task_number: number
+          task_title: string
+          unread: boolean
+        }[]
+      }
+      mark_inbox_read: { Args: { p_workspace: string }; Returns: undefined }
       project_counts: {
         Args: { p_workspace: string }
         Returns: {

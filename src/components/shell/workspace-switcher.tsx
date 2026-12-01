@@ -18,7 +18,7 @@ export function WorkspaceSwitcher({ current, all }: { current: Membership; all: 
       trigger={
         <span className="flex items-center gap-2.5 rounded-xl py-1.5 pl-1.5 pr-3 transition-colors hover:bg-sunk">
           <LineBullet line={lineFor(current.workspace.slug)} letter={current.workspace.name} size="sm" />
-          <span className="max-w-28 truncate text-[15px] font-bold tracking-[-0.01em] min-[420px]:max-w-40 sm:max-w-56">{current.workspace.name}</span>
+          <span className="max-w-16 truncate min-[380px]:max-w-24 text-[15px] font-bold tracking-[-0.01em] min-[420px]:max-w-40 sm:max-w-56">{current.workspace.name}</span>
           <ChevronIcon className="size-4 text-ink-3" />
         </span>
       }

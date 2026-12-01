@@ -19,6 +19,7 @@ import type { MemberRow, Project } from "@/lib/data/queries";
 import { parseFilter, writeFilter, type Filter } from "@/lib/filter";
 import { summarise } from "@/lib/progress";
 import { BOARD_STATUSES } from "@/lib/status";
+import { EditLine } from "./edit-line";
 import { ListView } from "./list-view";
 import { RouteView } from "./route-view";
 import { ProgressBar } from "./progress-bar";
@@ -32,6 +33,7 @@ const VIEWS = [
 
 /** A project: where it stands, and its tasks as a board you can work on or a list you can scan. Progress follows every move as it happens. */
 export function ProjectView({
+  slug,
   project,
   workspaceId,
   initialTasks,
@@ -42,6 +44,7 @@ export function ProjectView({
   me,
   rights,
 }: {
+  slug: string;
   project: Project;
   workspaceId: string;
   initialTasks: BoardTask[];
@@ -50,7 +53,7 @@ export function ProjectView({
   canEdit: boolean;
   initialView: View;
   me: string;
-  rights: DrawerRights;
+  rights: DrawerRights & { editLine: boolean; deleteLine: boolean };
 }) {
   const params = useSearchParams();
   const { data: tasks } = useTasks(project.id, initialTasks);
@@ -115,6 +118,7 @@ export function ProjectView({
               </p>
             )}
           </div>
+          {rights.editLine && <EditLine slug={slug} project={project} canDelete={rights.deleteLine} />}
           <div className="w-full shrink-0 sm:w-64">
             <p className="mb-2 flex items-baseline justify-between font-mono text-[12.5px] text-ink-2">
               <span>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACTIONS, INVITE_ROLES, ROLES, can, canRemove } from "./roles";
+import { ACTIONS, ACTION_LABEL, INVITE_ROLES, ROLES, can, canRemove } from "./roles";
 
 describe("can", () => {
   it("gives owners everything and non-members nothing", () => {
@@ -58,5 +58,16 @@ describe("invites", () => {
   it("never grant ownership", () => {
     expect(INVITE_ROLES).not.toContain("owner");
     expect(INVITE_ROLES).toEqual(["admin", "member", "viewer"]);
+  });
+});
+
+describe("ACTION_LABEL", () => {
+  it("has words for every action, and no stray dashes", () => {
+    for (const a of ACTIONS) {
+      expect(ACTION_LABEL[a]).toBeTruthy();
+      expect(ACTION_LABEL[a]).not.toContain(String.fromCharCode(0x2014));
+      expect(ACTION_LABEL[a]).not.toContain(String.fromCharCode(0x2013));
+    }
+    expect(Object.keys(ACTION_LABEL).sort()).toEqual([...ACTIONS].sort());
   });
 });

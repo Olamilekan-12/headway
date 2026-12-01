@@ -22,5 +22,5 @@ export default async function ProjectPage({ params, searchParams }: Props) {
   if (!project) notFound();
   const [tasks, members] = await Promise.all([projectTasks(db, project.id), listMembers(db, workspace.id)]);
   // "Late" is judged against today's date, a plain day with no time zone in it.
-  return <ProjectView project={project} workspaceId={workspace.id} initialTasks={tasks} members={members} today={new Date().toISOString().slice(0, 10)} canEdit={can(role, "editTask")} initialView={view === "list" || view === "route" ? view : "board"} me={person.id} rights={{ edit: can(role, "editTask"), comment: can(role, "comment"), deleteAny: can(role, "deleteAnyTask"), deleteOwn: can(role, "deleteOwnTask"), moderate: can(role, "deleteAnyTask") }} />;
+  return <ProjectView slug={slug} project={project} workspaceId={workspace.id} initialTasks={tasks} members={members} today={new Date().toISOString().slice(0, 10)} canEdit={can(role, "editTask")} initialView={view === "list" || view === "route" ? view : "board"} me={person.id} rights={{ edit: can(role, "editTask"), comment: can(role, "comment"), deleteAny: can(role, "deleteAnyTask"), deleteOwn: can(role, "deleteOwnTask"), moderate: can(role, "deleteAnyTask"), editLine: can(role, "editProject"), deleteLine: can(role, "deleteProject") }} />;
 }

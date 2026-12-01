@@ -104,3 +104,44 @@ export async function removeMember(slug: string, workspaceId: string, userId: st
   refresh(slug);
   return done(null);
 }
+
+const renameSchema = z.string().trim().min(1, "Give the workspace a name").max(60, "Keep it under 60 characters");
+
+export async function renameWorkspace(slug: string, workspaceId: string, name: string): Promise<Outcome<null>> {
+  const parsed = renameSchema.safeParse(name);
+  if (!parsed.success) return fail(parsed.error.issues[0].message);
+  const { data, error } = await (await serverDb()).from("workspaces").update({ name: parsed.data }).eq("id", workspaceId).select("id");
+  if (error) return refuse(error);
+  if (!data.length) return fail("Only an owner or an admin can rename the workspace.");
+  refresh(slug);
+  return done(null);
+}
+
+/** Deleting takes every line, task and comment with it, so the person must type the workspace's address to prove they mean it. */
+export async function deleteWorkspace(slug: string, workspaceId: string, typed: string): Promise<Outcome<null>> {
+  if (typed.trim() !== slug) return fail("That is not the workspace address, so nothing was deleted.");
+  const { data, error } = await (await serverDb()).from("workspaces").delete().eq("id", workspaceId).select("id");
+  if (error) return refuse(error);
+  if (!data.length) return fail("Only the owner can delete the workspace.");
+  redirect("/app");
+}
+
+const lineEdit = projectSchema.pick({ name: true, line: true, description: true });
+
+export async function updateProject(slug: string, projectId: string, input: { name: string; line: number; description: string }): Promise<Outcome<null>> {
+  const parsed = lineEdit.safeParse(input);
+  if (!parsed.success) return fail(parsed.error.issues[0].message);
+  const { data, error } = await (await serverDb()).from("projects").update(parsed.data).eq("id", projectId).select("id");
+  if (error) return refuse(error);
+  if (!data.length) return fail("You do not have permission to edit this line.");
+  refresh(slug);
+  return done(null);
+}
+
+export async function deleteProject(slug: string, projectId: string): Promise<Outcome<null>> {
+  const { data, error } = await (await serverDb()).from("projects").delete().eq("id", projectId).select("id");
+  if (error) return refuse(error);
+  if (!data.length) return fail("Only an owner or an admin can delete a line.");
+  refresh(slug);
+  redirect(`/w/${slug}`);
+}
