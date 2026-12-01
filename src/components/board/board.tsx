@@ -114,6 +114,7 @@ export function Board({
   names,
   today,
   canEdit,
+  onOpen,
 }: {
   projectId: string;
   workspaceId: string;
@@ -122,6 +123,7 @@ export function Board({
   names: Map<string, string>;
   today: string;
   canEdit: boolean;
+  onOpen: (task: BoardTask) => void;
 }) {
   const columns = groupColumns(tasks);
   const byId = new Map(tasks.map((t) => [t.id, t]));
@@ -282,6 +284,7 @@ export function Board({
     names,
     today,
     canEdit,
+    onOpen,
     onMoveTo: (task, to) => {
       const target = groupColumns(tasks);
       move(planDrop(target, task.id, to, target[to].length), {

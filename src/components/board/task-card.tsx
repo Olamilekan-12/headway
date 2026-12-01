@@ -21,6 +21,7 @@ export type CardContext = {
   today: string;
   canEdit: boolean;
   onMoveTo: (task: BoardTask, to: Status) => void;
+  onOpen: (task: BoardTask) => void;
 };
 
 /** True for a task that has been added on screen but not yet saved, so it has no real number or id. */
@@ -46,7 +47,7 @@ export function TaskCard({
   handleRef,
   handleProps,
 }: CardProps) {
-  const { code, names, today, canEdit, onMoveTo } = context;
+  const { code, names, today, canEdit, onMoveTo, onOpen } = context;
   const key = isPending(task) ? `${code}-…` : `${code}-${task.number}`;
   const late = isLate({ due: task.due_on, status: task.status }, today);
   const who = task.assignee_id ? names.get(task.assignee_id) : null;
@@ -63,9 +64,20 @@ export function TaskCard({
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <p className="font-mono text-[11px] text-ink-3">{key}</p>
-          <p className="mt-0.5 line-clamp-3 text-[14px] font-semibold leading-snug">
-            {task.title}
-          </p>
+          {isPending(task) ? (
+            <p className="mt-0.5 line-clamp-3 text-[14px] font-semibold leading-snug">
+              {task.title}
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onOpen(task)}
+              className="mt-0.5 line-clamp-3 w-full rounded-md text-left text-[14px] font-semibold leading-snug outline-offset-2 hover:text-signal"
+            >
+              {task.title}
+              <span className="sr-only"> (open {key})</span>
+            </button>
+          )}
         </div>
         {canEdit && !isPending(task) ? (
           <StatusMenu

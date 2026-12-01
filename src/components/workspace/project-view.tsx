@@ -1,7 +1,9 @@
 "use client";
 
 import { motion } from "motion/react";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { TaskDrawer, type DrawerRights } from "@/components/task/task-drawer";
 import { BoardIcon, ListIcon } from "@/components/icons";
 import { Board } from "@/components/board/board";
 import { useTasks } from "@/components/board/use-board";
@@ -36,11 +38,13 @@ function List({
   tasks,
   names,
   today,
+  onOpen,
 }: {
   project: Project;
   tasks: BoardTask[];
   names: Map<string, string>;
   today: string;
+  onOpen: (task: BoardTask) => void;
 }) {
   const groups = [...BOARD_STATUSES, "dropped" as const].filter((s) =>
     tasks.some((t) => t.status === s),
@@ -87,9 +91,23 @@ function List({
                         ? `${project.code}-…`
                         : `${project.code}-${t.number}`}
                     </span>
-                    <span className="min-w-0 truncate text-[14.5px] font-semibold">
-                      {t.title}
-                    </span>
+                    {t.id.startsWith("pending-") ? (
+                      <span className="min-w-0 truncate text-[14.5px] font-semibold">
+                        {t.title}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onOpen(t)}
+                        className="min-w-0 truncate rounded-md text-left text-[14.5px] font-semibold outline-offset-2 hover:text-signal"
+                      >
+                        {t.title}
+                        <span className="sr-only">
+                          {" "}
+                          (open {project.code}-{t.number})
+                        </span>
+                      </button>
+                    )}
                     <span className="hidden sm:block">
                       <PriorityGlyph priority={t.priority} />
                     </span>
@@ -130,6 +148,8 @@ export function ProjectView({
   today,
   canEdit,
   initialView,
+  me,
+  rights,
 }: {
   project: Project;
   workspaceId: string;
@@ -138,10 +158,23 @@ export function ProjectView({
   today: string;
   canEdit: boolean;
   initialView: View;
+  me: string;
+  rights: DrawerRights;
 }) {
   const { data: tasks } = useTasks(project.id, initialTasks);
   const [view, setView] = useState<View>(initialView);
   const names = new Map(members.map((m) => [m.user_id, m.name]));
+  // The open task lives in the address (?task=3), so a link opens it and Back does not trap you. Next keeps useSearchParams in step with replaceState.
+  const params = useSearchParams();
+  const openNumber = Number(params.get("task")) || null;
+  const open = openNumber ? (tasks.find((t) => t.number === openNumber && !t.id.startsWith("pending-")) ?? null) : null;
+
+  function setOpen(number: number | null) {
+    const url = new URL(window.location.href);
+    if (number) url.searchParams.set("task", String(number));
+    else url.searchParams.delete("task");
+    window.history.replaceState(null, "", url);
+  }
   const progress = summarise(
     Object.fromEntries(
       [...BOARD_STATUSES, "dropped" as const].map((s) => [
@@ -160,7 +193,7 @@ export function ProjectView({
   }
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
       <Panel line={project.line as 1} tall className="p-6 pt-9 sm:p-8 sm:pt-10">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-5">
           <LineBullet
@@ -226,12 +259,28 @@ export function ProjectView({
               names={names}
               today={today}
               canEdit={canEdit}
+              onOpen={(t) => setOpen(t.number)}
             />
           ) : (
-            <List project={project} tasks={tasks} names={names} today={today} />
+            <List
+              project={project}
+              tasks={tasks}
+              names={names}
+              today={today}
+              onOpen={(t) => setOpen(t.number)}
+            />
           )}
         </div>
       </div>
+      <TaskDrawer
+        project={project}
+        workspaceId={workspaceId}
+        me={me}
+        task={open}
+        members={members}
+        rights={rights}
+        onClose={() => setOpen(null)}
+      />
     </div>
   );
 }

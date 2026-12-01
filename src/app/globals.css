@@ -253,6 +253,58 @@ dialog.sheet[open]::backdrop {
   }
 }
 
+/* The task drawer rises from the bottom on a phone and slides in from the right edge beside it. */
+dialog.drawer {
+  opacity: 0;
+  transform: translateY(40px);
+  transition:
+    opacity 0.25s var(--ease-out),
+    transform 0.42s var(--ease-out),
+    overlay 0.35s allow-discrete,
+    display 0.35s allow-discrete;
+}
+dialog.drawer[open] {
+  opacity: 1;
+  transform: none;
+}
+dialog.drawer::backdrop {
+  background: oklch(0.14 0.04 268 / 0.45);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition:
+    opacity 0.3s ease,
+    overlay 0.35s allow-discrete,
+    display 0.35s allow-discrete;
+}
+dialog.drawer[open]::backdrop {
+  opacity: 1;
+}
+@media (min-width: 40rem) {
+  dialog.drawer {
+    transform: translateX(48px);
+  }
+}
+@starting-style {
+  dialog.drawer[open] {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  @media (min-width: 40rem) {
+    dialog.drawer[open] {
+      transform: translateX(48px);
+    }
+  }
+  dialog.drawer[open]::backdrop {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.drawer,
+  dialog.drawer::backdrop {
+    transition: none;
+  }
+}
+
 /* The day and night switch is a circle of the new service spreading from where you pressed. */
 ::view-transition-old(root),
 ::view-transition-new(root) {

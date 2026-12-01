@@ -17,10 +17,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProjectPage({ params, searchParams }: Props) {
   const { slug, code } = await params;
   const { view } = await searchParams;
-  const { db, workspace, role } = await workspaceContext(slug);
+  const { db, person, workspace, role } = await workspaceContext(slug);
   const project = await projectByCode(db, workspace.id, decodeURIComponent(code));
   if (!project) notFound();
   const [tasks, members] = await Promise.all([projectTasks(db, project.id), listMembers(db, workspace.id)]);
   // "Late" is judged against today's date, a plain day with no time zone in it.
-  return <ProjectView project={project} workspaceId={workspace.id} initialTasks={tasks} members={members} today={new Date().toISOString().slice(0, 10)} canEdit={can(role, "editTask")} initialView={view === "list" ? "list" : "board"} />;
+  return <ProjectView project={project} workspaceId={workspace.id} initialTasks={tasks} members={members} today={new Date().toISOString().slice(0, 10)} canEdit={can(role, "editTask")} initialView={view === "list" ? "list" : "board"} me={person.id} rights={{ edit: can(role, "editTask"), comment: can(role, "comment"), deleteAny: can(role, "deleteAnyTask"), deleteOwn: can(role, "deleteOwnTask"), moderate: can(role, "deleteAnyTask") }} />;
 }
