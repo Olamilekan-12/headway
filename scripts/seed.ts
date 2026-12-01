@@ -57,6 +57,11 @@ const PLAN: Record<string, Spec[]> = {
     { title: "Train support on the new flow", status: "todo", priority: "medium", who: null, due: 7 },
     { title: "Plan the staged rollout", status: "backlog", priority: "none", who: null, due: null },
     { title: "Retire the legacy importer", status: "backlog", priority: "low", who: null, due: null },
+    { title: "Fix the timezone bug in due dates", status: "doing", priority: "high", who: 2, due: -2, description: "Dates entered after 11pm land on the next day for anyone west of UTC. Store plain days, never timestamps." },
+    { title: "Add keyboard shortcuts to the board", status: "review", priority: "medium", who: 3, due: 2, description: "Arrow keys to move between cards, Enter to open, and a ? sheet that lists them." },
+    { title: "Draft the launch announcement", status: "todo", priority: "medium", who: 0, due: 8 },
+    { title: "Update the pricing page screenshots", status: "todo", priority: "low", who: 3, due: 10 },
+    { title: "Archive the beta feedback form", status: "dropped", priority: "none", who: null, due: null },
   ],
   BIL: [
     { title: "Audit the invoice schema", status: "done", priority: "high", who: 2, due: -12 },
@@ -66,6 +71,11 @@ const PLAN: Record<string, Spec[]> = {
     { title: "Credit note edge cases", status: "review", priority: "medium", who: 1, due: 3 },
     { title: "Switch off the old engine", status: "backlog", priority: "medium", who: null, due: null },
     { title: "Tax rounding on partial refunds", status: "todo", priority: "low", who: 3, due: 9 },
+    { title: "Reconcile March with the bank export", status: "review", priority: "high", who: 2, due: 0, description: "Three invoices differ by a cent. Find out whether it is rounding or a missed refund." },
+    { title: "Email receipts for credit notes", status: "doing", priority: "medium", who: 1, due: 4 },
+    { title: "Retry failed card charges nightly", status: "todo", priority: "high", who: 2, due: 11 },
+    { title: "Document the ledger tables", status: "backlog", priority: "low", who: null, due: null },
+    { title: "Let finance export to CSV", status: "backlog", priority: "medium", who: null, due: null },
   ],
   MOB: [
     { title: "Cut sign-up to three screens", status: "done", priority: "high", who: 3, due: -10 },
@@ -74,6 +84,11 @@ const PLAN: Record<string, Spec[]> = {
     { title: "Localise to five languages", status: "todo", priority: "low", who: null, due: 12 },
     { title: "Offline banner", status: "todo", priority: "medium", who: 2, due: 8 },
     { title: "Retire the tutorial carousel", status: "dropped", priority: "none", who: null, due: null },
+    { title: "Fix the back button on Android", status: "doing", priority: "urgent", who: 2, due: -1, description: "Back from the permissions sheet closes the whole app instead of the sheet." },
+    { title: "Add haptics to the checklist", status: "review", priority: "low", who: 3, due: 3 },
+    { title: "Replace the splash screen", status: "done", priority: "low", who: 1, due: -5 },
+    { title: "Measure time to first task", status: "todo", priority: "high", who: 0, due: 9, description: "Instrument sign-up to first completed task, split by platform. We need a baseline before any more changes." },
+    { title: "Write the in-app help for sharing", status: "backlog", priority: "medium", who: null, due: null },
   ],
   DOC: [
     { title: "Inventory every page", status: "done", priority: "medium", who: 1, due: -14 },
@@ -81,6 +96,11 @@ const PLAN: Record<string, Spec[]> = {
     { title: "Add a search that works", status: "todo", priority: "medium", who: 2, due: 10 },
     { title: "Retire the old wiki", status: "backlog", priority: "low", who: null, due: null },
     { title: "Record the API walkthrough", status: "todo", priority: "low", who: 3, due: 14 },
+    { title: "Fix the broken links report", status: "doing", priority: "medium", who: 2, due: 2, description: "Forty-one links 404. Most are renamed pages; a script can fix the redirects." },
+    { title: "Write the migration guide", status: "review", priority: "high", who: 1, due: 1 },
+    { title: "Add copy buttons to code samples", status: "done", priority: "low", who: 3, due: -3 },
+    { title: "Translate the quickstart to Spanish", status: "backlog", priority: "low", who: null, due: null },
+    { title: "Review the glossary with support", status: "todo", priority: "medium", who: 0, due: 6 },
   ],
 };
 
@@ -95,7 +115,53 @@ const COMMENTS: Record<string, [number, string][]> = {
     [0, "Great. Keep going, but stop if it passes 30."],
   ],
   "SPR-5": [[1, "Two lines still read as legal copy. Sending suggestions."]],
+  "SPR-10": [
+    [2, "Reproduced it. Anything entered after 11pm in Lagos is saved a day late."],
+    [0, "That would explain the late flags people keep reporting. Can you check the importer too?"],
+    [2, "The importer is fine, it already sends plain days. Fix is only on the form."],
+  ],
+  "SPR-11": [
+    [3, "Went with arrow keys and Enter. Space is taken by drag, so I left it alone."],
+    [1, "Nice. Can the help sheet open with a question mark?"],
+  ],
+  "SPR-12": [[1, "Happy to draft the first paragraph if you want a head start."]],
+  "BIL-3": [
+    [3, "Hit a locked row at batch 9. Retried and it cleared."],
+    [2, "That is the nightly job holding it. Run after 2am and it will not clash."],
+    [3, "Thanks. Moving the schedule."],
+  ],
+  "BIL-8": [
+    [2, "Down to two invoices. One is a refund posted twice."],
+    [0, "Good catch. Reverse the duplicate and leave a note on the ledger entry."],
+  ],
+  "BIL-9": [[0, "Use the same template as invoices so support recognises it."]],
+  "MOB-7": [
+    [2, "Only on Android 14. The sheet is dismissed twice, once by us and once by the system."],
+    [1, "Is it the same cause as the white flash on resume?"],
+    [2, "Probably. I will check both before closing."],
+  ],
+  "MOB-10": [
+    [0, "Let us split by platform and by whether they came from an invite."],
+    [3, "I can add the events this week, the dashboard can follow."],
+  ],
+  "DOC-6": [
+    [2, "Most are redirects. I have a script that rewrites them, running it on a branch."],
+    [0, "Please send me the list of the ones it could not fix."],
+  ],
+  "DOC-7": [[0, "Reads well. The part about tokens needs an example."], [1, "Added one under the heading."]],
+  "DOC-2": [[0, "Starting from the old quickstart would be quicker than a blank page."]],
 };
+
+// After everything exists, other people touch each other's work, so every account has something in its inbox.
+const AFTER: { key: string; who: number; patch: Record<string, string | null>; say?: string }[] = [
+  { key: "SPR-3", who: 1, patch: { priority: "urgent" } },
+  { key: "SPR-5", who: 3, patch: { status: "review" }, say: "Moved this to review so it is not lost." },
+  { key: "SPR-12", who: 1, patch: { assignee: "ada" } },
+  { key: "DOC-2", who: 2, patch: { priority: "high" } },
+  { key: "MOB-10", who: 3, patch: { priority: "high" } },
+  { key: "BIL-8", who: 0, patch: { assignee: "dayo" } },
+  { key: "BIL-4", who: 2, patch: { status: "doing" } },
+];
 
 async function main() {
   // 1. start clean: the demo workspace goes (everything in it goes with it), the people stay
@@ -152,6 +218,18 @@ async function main() {
       ok("comment", await author.db.from("comments").insert({ workspace_id: workspaceId, task_id: t.id, body }).select("id").single());
       commentCount++;
     }
+  }
+
+  const byName: Record<string, string> = { ada: team[0].id, dayo: team[2].id };
+  for (const a of AFTER) {
+    const t = keyed.get(a.key);
+    if (!t) continue;
+    const actor = team[a.who];
+    const { assignee, ...rest } = a.patch;
+    const patch: Record<string, string | null> = { ...rest };
+    if (assignee) patch.assignee_id = byName[assignee];
+    ok(`touch ${a.key}`, await actor.db.from("tasks").update(patch as never).eq("id", t.id).select("id"));
+    if (a.say) ok("comment", await actor.db.from("comments").insert({ workspace_id: workspaceId, task_id: t.id, body: a.say }).select("id").single());
   }
 
   const activity = (await admin.from("activity").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId)).count;
