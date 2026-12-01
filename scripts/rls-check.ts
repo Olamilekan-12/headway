@@ -30,6 +30,12 @@ const LIMIT = "54000";
 const code = (e: { code?: string } | null | undefined) => e?.code;
 const rows = (r: { data: unknown[] | null }) => r.data?.length ?? 0;
 const detail = (v: unknown) => JSON.stringify(v)?.slice(0, 160);
+/** A joined profile name, whether the client hands the embed back as one object or a list of one. */
+const hasName = (row: unknown) => {
+  const joined = (row as { profiles?: unknown }).profiles;
+  const one = Array.isArray(joined) ? joined[0] : joined;
+  return !!(one as { display_name?: string } | null | undefined)?.display_name;
+};
 
 async function signIn(email: string, password: string) {
   const c = createClient(url, pub, opts);
@@ -351,6 +357,24 @@ async function main() {
     check("editing a comment stamps when", !!edited?.edited_at, detail(edited));
     check("someone else cannot edit it", rows(await o.db.from("comments").update({ body: "rewritten" }).eq("id", note1.id).select("id")) === 0);
     check("an admin can delete someone else's comment", rows(await ad.db.from("comments").delete().eq("id", note1.id).select("id")) === 1);
+
+    // ── counts and names: what the shell reads
+    const counts = await o.db.rpc("project_counts", { p_workspace: A });
+    const counted = ((counts.data ?? []) as { project_id: string; total: number | string }[]).filter((r) => r.project_id === PA).reduce((n, r) => n + Number(r.total), 0);
+    const real = (await admin.from("tasks").select("id", { count: "exact", head: true }).eq("project_id", PA)).count;
+    check("project counts add up to the tasks a project really has", counted === real && counted > 0, `${counted} vs ${real}`);
+    const spyCounts = await bo.db.rpc("project_counts", { p_workspace: A });
+    check("another workspace's owner counts nothing in A", !spyCounts.error && (spyCounts.data ?? []).length === 0, detail(spyCounts.error ?? spyCounts.data));
+    const strangerCounts = await out.db.rpc("project_counts", { p_workspace: A });
+    check("an outsider counts nothing in A", !strangerCounts.error && (strangerCounts.data ?? []).length === 0);
+    const anonCounts = await nobody.rpc("project_counts", { p_workspace: A });
+    check("nobody can ask for counts without signing in", code(anonCounts.error) === DENIED, detail(anonCounts.error));
+    const roster = await vi.db.from("members").select("user_id, profiles(display_name)").eq("workspace_id", A);
+    check("a viewer reads the team with each person's name", rows(roster) === 4 && (roster.data ?? []).every(hasName), detail(roster.data));
+    const feedNames = await me.db.from("activity").select("id, profiles(display_name)").eq("workspace_id", A).not("actor_id", "is", null).limit(5);
+    check("the activity feed names who did each thing", rows(feedNames) > 0 && (feedNames.data ?? []).every(hasName), detail(feedNames.data));
+    const peek = await bo.db.from("members").select("user_id, profiles(display_name)").eq("workspace_id", B);
+    check("joining names to people never shows a name outside the workspace (B sees only B's own)", rows(peek) === 1 && (peek.data as { user_id: string }[])[0].user_id === bo.id, detail(peek.data));
 
     // ── nobody at all
     for (const table of ["profiles", "workspaces", "members", "invites", "projects", "tasks", "labels", "task_labels", "comments", "activity"] as const) {

@@ -207,6 +207,52 @@
   top: 18%;
 }
 
+/*
+ * Sheets (modal dialogs) glide up and fade in, and back out. The browser animates between the closed and open
+ * states of a native dialog when it is told these properties may transition even though the element is being
+ * shown and hidden; in a browser that cannot, the sheet simply appears and disappears.
+ */
+dialog.sheet {
+  opacity: 0;
+  transform: translateY(18px) scale(0.98);
+  transition:
+    opacity 0.25s var(--ease-out),
+    transform 0.35s var(--ease-out),
+    overlay 0.3s allow-discrete,
+    display 0.3s allow-discrete;
+}
+dialog.sheet[open] {
+  opacity: 1;
+  transform: none;
+}
+dialog.sheet::backdrop {
+  background: oklch(0.14 0.04 268 / 0.55);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition:
+    opacity 0.3s ease,
+    overlay 0.3s allow-discrete,
+    display 0.3s allow-discrete;
+}
+dialog.sheet[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  dialog.sheet[open] {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  dialog.sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.sheet,
+  dialog.sheet::backdrop {
+    transition: none;
+  }
+}
+
 /* The day and night switch is a circle of the new service spreading from where you pressed. */
 ::view-transition-old(root),
 ::view-transition-new(root) {

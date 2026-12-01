@@ -24,7 +24,15 @@ type Active = { line: MapLine; stop: MapStop; x: number; y: number };
  * is a real task. Hover or focus one to read it; hover a line in the legend to bring it forward.
  */
 /** The caller positions it (it must be a positioned box): the tooltip and the legend are placed inside it. */
-export function HeroMap({ className }: { className?: string }) {
+export function HeroMap({
+  className,
+  legend = true,
+  interactive = true,
+}: {
+  className?: string;
+  legend?: boolean;
+  interactive?: boolean;
+}) {
   const uid = useId().replace(/:/g, "");
   const reduce = useReducedMotion();
   const panel = useRef<HTMLDivElement>(null);
@@ -168,6 +176,7 @@ export function HeroMap({ className }: { className?: string }) {
                     line={line}
                     delay={1.1 + li * 0.18 + si * 0.12}
                     reduce={!!reduce}
+                    interactive={interactive}
                     onShow={show}
                     onHide={() =>
                       setActive((a) => (a?.stop.key === p.stop.key ? null : a))
@@ -218,27 +227,29 @@ export function HeroMap({ className }: { className?: string }) {
         )}
       </AnimatePresence>
 
-      <ul
-        aria-label="Lines"
-        className="absolute bottom-4 right-4 z-10 hidden gap-1.5 sm:flex sm:flex-wrap sm:justify-end lg:bottom-6 lg:right-8"
-      >
-        {MAP_LINES.map((line) => (
-          <li key={line.id}>
-            <button
-              type="button"
-              onMouseEnter={() => setForward(line.id)}
-              onMouseLeave={() => setForward(null)}
-              onFocus={() => setForward(line.id)}
-              onBlur={() => setForward(null)}
-              style={{ "--stripe": lineColor(line.line) } as CSSProperties}
-              className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-semibold text-white ring-1 ring-white/20 backdrop-blur transition hover:bg-white/20"
-            >
-              <span className="size-2.5 rounded-full bg-[var(--stripe)]" />
-              {line.name}
-            </button>
-          </li>
-        ))}
-      </ul>
+      {legend && (
+        <ul
+          aria-label="Lines"
+          className="absolute bottom-4 right-4 z-10 hidden gap-1.5 sm:flex sm:flex-wrap sm:justify-end lg:bottom-6 lg:right-8"
+        >
+          {MAP_LINES.map((line) => (
+            <li key={line.id}>
+              <button
+                type="button"
+                onMouseEnter={() => setForward(line.id)}
+                onMouseLeave={() => setForward(null)}
+                onFocus={() => setForward(line.id)}
+                onBlur={() => setForward(null)}
+                style={{ "--stripe": lineColor(line.line) } as CSSProperties}
+                className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-semibold text-white ring-1 ring-white/20 backdrop-blur transition hover:bg-white/20"
+              >
+                <span className="size-2.5 rounded-full bg-[var(--stripe)]" />
+                {line.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -253,6 +264,7 @@ function Station({
   line,
   delay,
   reduce,
+  interactive,
   onShow,
   onHide,
 }: {
@@ -260,6 +272,7 @@ function Station({
   line: MapLine;
   delay: number;
   reduce: boolean;
+  interactive: boolean;
   onShow: (l: MapLine, p: Placed, el: Element) => void;
   onHide: () => void;
 }) {
@@ -288,17 +301,26 @@ function Station({
           />
         )}
         <g
-          role="button"
-          tabIndex={0}
-          aria-label={label}
-          className="cursor-pointer outline-none"
-          onPointerEnter={(e) => onShow(line, placed, e.currentTarget)}
-          onPointerLeave={onHide}
-          onFocus={(e) => (
-            setFocused(true),
-            onShow(line, placed, e.currentTarget)
-          )}
-          onBlur={() => (setFocused(false), onHide())}
+          className={interactive ? "cursor-pointer outline-none" : undefined}
+          // A decorative map has nothing to focus or read; only an interactive one makes its stations buttons.
+          {...(interactive
+            ? {
+                role: "button",
+                tabIndex: 0,
+                "aria-label": label,
+                onPointerEnter: (e: React.PointerEvent<SVGGElement>) =>
+                  onShow(line, placed, e.currentTarget),
+                onPointerLeave: onHide,
+                onFocus: (e: React.FocusEvent<SVGGElement>) => {
+                  setFocused(true);
+                  onShow(line, placed, e.currentTarget);
+                },
+                onBlur: () => {
+                  setFocused(false);
+                  onHide();
+                },
+              }
+            : {})}
         >
           <circle r="22" fill="transparent" />
           {focused && (

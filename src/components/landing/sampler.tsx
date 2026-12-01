@@ -2,7 +2,7 @@
 
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { BoardIcon, CalendarIcon, ListIcon, RouteIcon } from "@/components/icons";
+import { BoardIcon, CalendarIcon, ListIcon, TrackIcon } from "@/components/icons";
 import { Counter } from "@/components/motion/counter";
 import { Action } from "@/components/ui/action";
 import { LineBullet } from "@/components/ui/bullet";
@@ -20,7 +20,7 @@ type View = "board" | "list" | "route";
 const VIEWS = [
   { value: "board", label: "Board", icon: <BoardIcon className="size-4" /> },
   { value: "list", label: "List", icon: <ListIcon className="size-4" /> },
-  { value: "route", label: "Route", icon: <RouteIcon className="size-4" /> },
+  { value: "route", label: "Route", icon: <TrackIcon className="size-4" /> },
 ] as const;
 
 // The sample is a snapshot, so "today" is fixed. A live clock would make the same task late on one visit and not the next.

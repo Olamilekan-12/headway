@@ -32,9 +32,17 @@ describe("Keys", () => {
 });
 
 describe("Closing", () => {
-  it("offers a real next step and a way back up", () => {
+  it("sends someone without an account to create one, and a signed-in person into their workspace", () => {
+    const { unmount } = render(<Closing />);
+    expect(screen.getByRole("link", { name: /create a workspace/i })).toHaveAttribute("href", "/sign-up");
+    unmount();
+    render(<Closing signedIn />);
+    expect(screen.getByRole("link", { name: /open your workspace/i })).toHaveAttribute("href", "/app");
+  });
+
+  it("keeps the design system and a way back up within reach", () => {
     render(<Closing />);
-    expect(screen.getByRole("link", { name: /explore the design system/i })).toHaveAttribute("href", "/design");
+    expect(screen.getByRole("link", { name: /design system/i })).toHaveAttribute("href", "/design");
     expect(screen.getByRole("link", { name: /back to the map/i })).toHaveAttribute("href", "#hero-title");
   });
 });

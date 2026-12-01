@@ -8,7 +8,7 @@ import { Action } from "@/components/ui/action";
 import { Entry, EntryArea, EntryChoice } from "@/components/ui/entry";
 import { Lever } from "@/components/ui/lever";
 import { Switchbar } from "@/components/ui/switchbar";
-import { BoardIcon, ListIcon, RouteIcon } from "@/components/icons";
+import { BoardIcon, ListIcon, TrackIcon } from "@/components/icons";
 
 /** The parts of the design page that have state: pressing, typing, switching. */
 export function ActionsLab() {
@@ -90,7 +90,7 @@ export function ControlsLab() {
           items={[
             { value: "board", label: "Board", icon: <BoardIcon className="size-4" /> },
             { value: "list", label: "List", icon: <ListIcon className="size-4" /> },
-            { value: "route", label: "Route", icon: <RouteIcon className="size-4" /> },
+            { value: "route", label: "Route", icon: <TrackIcon className="size-4" /> },
           ]}
         />
         <p className="mt-2 text-[13px] text-ink-3">Arrow keys, Home and End move and choose. One stop in the tab order.</p>

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree, Spline_Sans_Mono } from "next/font/google";
 import { MotionRoot } from "@/components/motion/motion-root";
+import { Notices } from "@/components/notices";
 import { serviceBootScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -23,7 +24,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: serviceBootScript }} />
       </head>
       <body className="min-h-dvh">
-        <MotionRoot>{children}</MotionRoot>
+        <MotionRoot>
+          {children}
+          <Notices />
+        </MotionRoot>
       </body>
     </html>
   );

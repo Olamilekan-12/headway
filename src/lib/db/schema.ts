@@ -12,23 +12,49 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "17.1"
   }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
   public: {
     Tables: {
       activity: {
         Row: {
           actor_id: string | null
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: number
           kind: string
           project_id: string | null
           task_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: never
           kind: string
           project_id?: string | null
@@ -38,7 +64,7 @@ export type Database = {
         Update: {
           actor_id?: string | null
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: never
           kind?: string
           project_id?: string | null
@@ -46,6 +72,13 @@ export type Database = {
           workspace_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "activity_actor_id_profile_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "activity_project_id_workspace_id_fkey"
             columns: ["project_id", "workspace_id"]
@@ -79,6 +112,7 @@ export type Database = {
           task_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           body: string
@@ -127,6 +161,7 @@ export type Database = {
           uses: number
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           code?: string
           created_at?: string
@@ -168,6 +203,7 @@ export type Database = {
           name: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           line: number
@@ -197,6 +233,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           joined_at?: string
           role: string
@@ -210,6 +247,13 @@ export type Database = {
           workspace_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "members_user_id_profile_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "members_workspace_id_fkey"
             columns: ["workspace_id"]
@@ -225,6 +269,7 @@ export type Database = {
           display_name: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name: string
@@ -250,6 +295,7 @@ export type Database = {
           next_number: number
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           code: string
@@ -290,6 +336,7 @@ export type Database = {
           task_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           label_id: string
           task_id: string
@@ -335,6 +382,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           completed_at?: string | null
@@ -394,6 +442,7 @@ export type Database = {
           name: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -419,6 +468,14 @@ export type Database = {
       create_workspace: {
         Args: { p_name: string; p_slug: string }
         Returns: string
+      }
+      project_counts: {
+        Args: { p_workspace: string }
+        Returns: {
+          project_id: string
+          status: string
+          total: number
+        }[]
       }
     }
     Enums: {
@@ -548,6 +605,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {},
   },

@@ -10,11 +10,12 @@ import { Together } from "@/components/landing/together";
 import { Voyage } from "@/components/landing/voyage";
 import { ArrowRightIcon } from "@/components/icons";
 import { ModeSwitch } from "@/components/mode-switch";
+import { currentPerson } from "@/lib/db/server";
 import { Lines, Reveal } from "@/components/motion/reveal";
 import { actionClass } from "@/components/ui/action";
 import { LineBullet } from "@/components/ui/bullet";
 import { StopGlyph } from "@/components/ui/glyphs";
-import { BoardIcon, ListIcon, RouteIcon } from "@/components/icons";
+import { BoardIcon, ListIcon, TrackIcon } from "@/components/icons";
 import { LINES, LINE_NAME } from "@/lib/lines";
 import { JOURNEY, STATUS_LABEL } from "@/lib/status";
 
@@ -69,7 +70,7 @@ const stages = [
         {[
           [BoardIcon, "Board", "for moving work"],
           [ListIcon, "List", "for scanning it"],
-          [RouteIcon, "Route", "for seeing the way through"],
+          [TrackIcon, "Route", "for seeing the way through"],
         ].map(([Icon, name, note]) => {
           const I = Icon as typeof BoardIcon;
           return (
@@ -96,7 +97,9 @@ const stages = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  // Whoever is looking decides where the buttons lead: into their work, or in through the door.
+  const person = await currentPerson();
   return (
     <div className="mx-auto flex min-h-dvh max-w-[88rem] flex-col px-3 sm:px-6">
       <header className="flex items-center justify-between px-2 py-5">
@@ -111,16 +114,22 @@ export default function Home() {
             <a
               key={href}
               href={href}
-              className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-ink-2 transition-colors hover:text-ink md:inline"
+              className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-ink-2 transition-colors hover:text-ink lg:inline"
             >
               {label}
             </a>
           ))}
           <Link
             href="/design"
-            className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-ink-2 transition-colors hover:text-ink sm:inline"
+            className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-ink-2 transition-colors hover:text-ink md:inline"
           >
             Design system
+          </Link>
+          <Link
+            href={person ? "/app" : "/sign-in"}
+            className="rounded-lg px-3 py-2 text-sm font-semibold text-ink transition-colors hover:text-signal"
+          >
+            {person ? "Open workspace" : "Sign in"}
           </Link>
           <ModeSwitch />
         </nav>
@@ -163,13 +172,16 @@ export default function Home() {
               y={16}
               className="pointer-events-auto flex flex-wrap items-center gap-3"
             >
-              <a href="#demo" className={`${actionClass("solid", "lg")} gap-3`}>
-                See it move
+              <Link
+                href={person ? "/app" : "/sign-up"}
+                className={`${actionClass("solid", "lg")} gap-3`}
+              >
+                {person ? "Open your workspace" : "Create a workspace"}
                 <ArrowRightIcon className="size-5 transition-transform duration-300 group-hover/action:translate-x-1" />
-              </a>
-              <Link href="/design" className={actionClass("glass", "lg")}>
-                Design system
               </Link>
+              <a href="#demo" className={actionClass("glass", "lg")}>
+                See it move
+              </a>
             </Reveal>
           </div>
         </section>
@@ -215,7 +227,7 @@ export default function Home() {
         <Together />
         <Keys />
         <Details />
-        <Closing />
+        <Closing signedIn={Boolean(person)} />
       </main>
 
       <footer className="mt-20 grid gap-10 border-t border-hair px-2 py-12 text-[14px] text-ink-2 sm:grid-cols-[minmax(0,1.4fr)_1fr_1fr]">
@@ -241,6 +253,11 @@ export default function Home() {
                 </a>
               </li>
             ))}
+            <li>
+              <Link href={person ? "/app" : "/sign-in"} className="transition-colors hover:text-ink">
+                {person ? "Open workspace" : "Sign in"}
+              </Link>
+            </li>
             <li>
               <Link href="/design" className="transition-colors hover:text-ink">
                 Design system

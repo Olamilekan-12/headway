@@ -1,0 +1,11 @@
+# Only what Headway needs to say about its project. `supabase config push` writes these and leaves everything else alone.
+project_id = "headway"
+
+[auth]
+site_url = "http://localhost:3001"
+additional_redirect_urls = ["http://localhost:3001/auth/return", "http://localhost:3000/auth/return"]
+minimum_password_length = 8
+
+[auth.email]
+# A portfolio demo should not need an inbox: people create an account and are in.
+enable_confirmations = false
